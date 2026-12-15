@@ -1,0 +1,7 @@
+# Index canonical sources; generated bundles duplicate Vue and frontend code.
+static/catalog/islands.js
+static/catalog/styles.css
+staticfiles/
+node_modules/
+.venv/
+backups/

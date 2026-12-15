@@ -1,0 +1,2 @@
+<div class="product-grid">{% for product in products %}{% include 'catalog/includes/product_card.html' %}{% empty %}<div class="empty-state"><h3>还没有找到合适的作品</h3><p>试试减少筛选条件，或告诉顾问你的空间需求。</p><a href="{{ site.phone_href }}" class="button button-primary">电话详谈</a></div>{% endfor %}</div>
+{% include 'catalog/includes/pagination.html' with page=products %}

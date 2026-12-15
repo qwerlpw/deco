@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block title %}DECO 后台{% endblock %}
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">DECO 软装管理</a></h1>
+{% if unread_inquiry_count %}<a class="inquiry-unread-badge" href="{% url 'admin:catalog_inquiry_changelist' %}">未读询盘 {{ unread_inquiry_count }}</a>{% endif %}
+{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+.inquiry-unread-badge{display:inline-flex;align-items:center;margin:5px 0 0 16px;padding:4px 10px;border-radius:20px;background:#b42318;color:#fff!important;font-size:12px;font-weight:700;text-decoration:none}
+</style>
+{% endblock %}

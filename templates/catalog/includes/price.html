@@ -1,0 +1,6 @@
+<div class="price-block{% if compact %} price-compact{% endif %}">
+  <p class="price-heading">{{ product.price_heading|default:"定制预估" }}</p>
+  <p class="price-line"><strong class="price-value">{{ product.price_display }}</strong>{% if product.price_mode != 'talk' %}<span class="price-unit"> / {{ product.price_unit }}</span>{% endif %}</p>
+  <p class="price-service">{% if product.line == 'rug' %}{{ site.rug_service }}{% else %}{{ site.curtain_service }}{% endif %}</p>
+  <p class="price-note">{{ product.price_basis }}；{{ site.price_disclaimer|default:"最终以量尺报价为准，通常浮动 ±15% 以内。" }}</p>
+</div>

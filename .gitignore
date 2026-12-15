@@ -1,0 +1,15 @@
+.venv/
+node_modules/
+__pycache__/
+*.py[cod]
+db.sqlite3
+db.sqlite3-*
+media/
+staticfiles/
+backups/
+.env
+.DS_Store
+playwright-report/
+test-results/
+graphify-out/cache/
+graphify-out/.graphify_*

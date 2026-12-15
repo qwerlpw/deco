@@ -1,0 +1,8 @@
+{
+  "name": "deco-catalog",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "vite build --config frontend/vite.config.js", "test": "node --test frontend/logic.test.js"},
+  "dependencies": {"vue": "^3.5.24"},
+  "devDependencies": {"vite": "^7.2.2", "tailwindcss": "^4.1.17", "@tailwindcss/vite": "^4.1.17"}
+}
