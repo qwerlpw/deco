@@ -18,7 +18,7 @@ class ProductSitemap(Sitemap):
 
 class CategorySitemap(Sitemap):
     def items(self):
-        return Category.objects.all()
+        return Category.objects.filter(published=True)
 
 class LookSitemap(Sitemap):
     def items(self):

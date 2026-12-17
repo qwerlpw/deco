@@ -35,7 +35,7 @@ def home(request):
     products = products_query().filter(is_home=True)
     site = SiteConfig.get_solo()
     slides = list(HeroSlide.objects.filter(is_active=True))
-    category_images = {line: Category.objects.filter(line=line).exclude(image="").first() for line in ("curtain", "rug")}
+    category_images = {line: Category.objects.filter(line=line, published=True).exclude(image="").first() for line in ("curtain", "rug")}
     return render_page(request, "home",
         curtains=products.filter(line="curtain")[:3], rugs=products.filter(line="rug")[:3],
         featured_product=products.filter(line="curtain").first(), looks=published_looks().filter(is_home=True)[:3],
@@ -65,7 +65,7 @@ FILTERS = {
 
 def product_list(request, line, category_slug=None):
     products = products_query().filter(line=line)
-    category = get_object_or_404(Category, slug=category_slug, line=line) if category_slug else None
+    category = get_object_or_404(Category, slug=category_slug, line=line, published=True) if category_slug else None
     if category:
         products = products.filter(category=category)
     filters = {key: request.GET.get(key, "")[:120] for key, _, _ in FILTERS[line]}
@@ -77,7 +77,7 @@ def product_list(request, line, category_slug=None):
     count = products.count()
     page = Paginator(products, 24).get_page(request.GET.get("page"))
     title = category.name if category else ("高定窗帘" if line == "curtain" else "手工地毯")
-    context = {"line": line, "line_name": title, "products": page, "categories": Category.objects.filter(line=line),
+    context = {"line": line, "line_name": title, "products": page, "categories": Category.objects.filter(line=line, published=True),
         "active_category": category, "filter_groups": [{"key": key, "label": label, "options": options} for key, label, options in FILTERS[line]],
         "filters": {**filters, "sort": sort}, "result_count": count}
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":

@@ -4,6 +4,7 @@ from uuid import uuid4
 from PIL import Image, ImageOps, UnidentifiedImageError
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 
 def validate_uploaded_image(field):
     if field.size > 10 * 1024 * 1024:
@@ -41,6 +42,27 @@ def optimize_upload(field):
         output = BytesIO()
         variant.save(output, "WEBP", quality=82)
         field.storage.save(str(base.with_name(f"{base.stem}-{size}.webp")), ContentFile(output.getvalue()))
+
+def delete_storage_files(source):
+    """删除主图及其 -300/-1200/-1920 派生尺寸，回收后台删除/换图后残留的媒体文件。
+
+    source 可以是 ImageField/FieldFile，也可以是其 name 字符串（signals 从 .values() 取到的形态）。
+    """
+    if source is None:
+        return
+    name = getattr(source, "name", source)
+    if not name:
+        return
+    storage = getattr(source, "storage", None) or default_storage
+    base = PurePosixPath(str(name))
+    names = [str(name)] + [str(base.with_name(f"{base.stem}-{size}.webp")) for size in (300, 1200, 1920)]
+    for candidate in names:
+        try:
+            if storage.exists(candidate):
+                storage.delete(candidate)
+        except (OSError, ValueError):
+            continue
+
 
 def image_srcset(field):
     if not field:

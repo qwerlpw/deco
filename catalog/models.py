@@ -122,6 +122,7 @@ class Category(models.Model):
     line = models.CharField("品类", max_length=10, choices=LINES)
     image = models.ImageField("分类图", upload_to="categories/", blank=True, validators=[validate_uploaded_image])
     order = models.PositiveIntegerField("排序", default=0)
+    published = models.BooleanField("已发布", default=True)
     seo_title = models.CharField("SEO 标题", max_length=160, blank=True)
     seo_description = models.TextField("SEO 简介", blank=True)
     class Meta:

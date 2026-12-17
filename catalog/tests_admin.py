@@ -5,11 +5,16 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.contrib.auth.models import Permission
+from django.contrib.messages import get_messages
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command, CommandError
+from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 from openpyxl import load_workbook
+from PIL import Image
 
-from catalog.models import Category, Inquiry, Look, Product
+from catalog.models import Article, Category, CaseProject, Inquiry, Look, Product
 
 
 class InquiryAdminTests(TestCase):
@@ -184,3 +189,210 @@ class InquiryAdminTests(TestCase):
         self.assertIn("13812345678", phone)
         self.assertIn("sales-demo", phone)
         self.assertIn("导出时间", phone)
+
+
+def _png_upload(name="sample.png", width=800, height=600):
+    buffer = BytesIO()
+    Image.new("RGB", (width, height), "#2E5D4F").save(buffer, "PNG")
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
+
+
+class PublishActionsTests(TestCase):
+    """批量上下架 action 与分类发布过滤（admin 后端补强）。"""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed", verbosity=0)
+        User = get_user_model()
+        cls.operator = User.objects.create_user("operator-pub", password="Example-operator-Password-1", is_staff=True)
+        cls.operator.groups.add(Group.objects.get(name="内容运营"))
+
+    def test_unpublish_then_publish_action_toggles_products(self):
+        self.client.force_login(self.operator)
+        targets = list(Product.objects.filter(line="curtain")[:3])
+        response = self.client.post("/admin/catalog/product/", {
+            "action": "unpublish_selected", "index": "0",
+            "_selected_action": [str(p.pk) for p in targets],
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Product.objects.filter(pk__in=[p.pk for p in targets], published=False).count(), len(targets))
+        self.client.post("/admin/catalog/product/", {
+            "action": "publish_selected", "index": "0",
+            "_selected_action": [str(p.pk) for p in targets],
+        })
+        self.assertEqual(Product.objects.filter(pk__in=[p.pk for p in targets], published=True).count(), len(targets))
+
+    def test_publish_actions_count_filtered_results_before_updating(self):
+        self.client.force_login(self.operator)
+        product = Product.objects.first()
+        for published, action, expected in (
+            (1, "unpublish_selected", "已下架 1 个，前台不再展示。"),
+            (0, "publish_selected", "已上架 1 个。"),
+        ):
+            response = self.client.post(f"/admin/catalog/product/?published__exact={published}", {
+                "action": action, "index": "0", "_selected_action": [str(product.pk)],
+            })
+            self.assertEqual(response.status_code, 302)
+            self.assertIn(expected, [str(message) for message in get_messages(response.wsgi_request)])
+
+    def test_unpublished_category_hidden_from_frontend_and_sitemap(self):
+        category = Category.objects.get(slug="finished")
+        category.image = "categories/published.webp"
+        category.save(update_fields=("image",))
+        product = Product.objects.filter(category=category, published=True).first()
+        self.client.force_login(self.operator)
+        self.client.post("/admin/catalog/category/", {
+            "action": "unpublish_selected", "index": "0", "_selected_action": [str(category.pk)],
+        })
+        category.refresh_from_db()
+        self.assertFalse(category.published)
+        list_page = self.client.get("/curtains/")
+        self.assertEqual(list_page.status_code, 200)
+        self.assertNotIn(category.slug, [c.slug for c in list_page.context["categories"]])
+        self.assertContains(list_page, product.name)
+        self.assertEqual(self.client.get(product.get_absolute_url()).status_code, 200)
+        self.assertNotEqual(self.client.get("/").context["category_curtain_image"], category.image.url)
+        self.assertEqual(self.client.get(f"/curtains/{category.slug}/").status_code, 404)
+        sitemap = self.client.get("/sitemap.xml")
+        self.assertNotIn(f"/curtains/{category.slug}/", sitemap.content.decode())
+
+    def test_all_content_admins_expose_publish_actions(self):
+        self.client.force_login(self.operator)
+        for model_path in ("product", "category", "look", "caseproject", "article"):
+            response = self.client.get(f"/admin/catalog/{model_path}/")
+            self.assertEqual(response.status_code, 200, model_path)
+            self.assertIn("publish_selected", response.content.decode(), model_path)
+            self.assertIn("unpublish_selected", response.content.decode(), model_path)
+
+    def test_view_only_user_cannot_run_publish_actions(self):
+        viewer = get_user_model().objects.create_user("viewer", is_staff=True)
+        viewer.user_permissions.add(Permission.objects.get(codename="view_product", content_type__app_label="catalog"))
+        self.client.force_login(viewer)
+        product = Product.objects.first()
+        response = self.client.get("/admin/catalog/product/")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('value="unpublish_selected"', response.content.decode())
+        self.client.post("/admin/catalog/product/", {
+            "action": "unpublish_selected", "index": "0", "_selected_action": [str(product.pk)],
+        })
+        product.refresh_from_db()
+        self.assertTrue(product.published)
+
+    def test_admin_delete_of_in_use_category_is_blocked_not_crashing(self):
+        category = Category.objects.get(slug="finished")
+        self.client.force_login(self.operator)
+        response = self.client.get(f"/admin/catalog/category/{category.pk}/delete/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "无法删除")
+        self.assertTrue(Category.objects.filter(pk=category.pk).exists())
+
+
+class MediaCleanupTests(TestCase):
+    """删除内容或换图后回收 storage 中的主图与派生尺寸。"""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.category = Category.objects.create(name="窗帘", slug="curtain", line="curtain")
+        cls.product = Product.objects.create(name="成品帘", slug="ready", line="curtain", category=cls.category)
+
+    def test_delete_removes_product_image_files(self):
+        with TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
+            image = self.product.images.create(image=_png_upload(), is_cover=True)
+            files = [image.image.path] + [image.image.path.replace(".webp", f"-{w}.webp") for w in (300, 1200, 1920)]
+            for path in files:
+                self.assertTrue(Path(path).exists(), path)
+            with self.captureOnCommitCallbacks(execute=True):
+                image.delete()
+            for path in files:
+                self.assertFalse(Path(path).exists(), path)
+
+    def test_replacing_cover_deletes_old_files_keeps_new(self):
+        with TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
+            category = Category.objects.create(name="地毯", slug="rugx", line="rug")
+            look = Look.objects.create(name="搭配", slug="look-a", scene="客厅", est_price_total="9100",
+                                       curtain=self.product,
+                                       rug=Product.objects.create(name="手工毯", slug="rug-1", line="rug", category=category))
+            look.cover = _png_upload("a.png")
+            look.save()
+            old_name = look.cover.name
+            self.assertTrue(Path(look.cover.path).exists())
+            look.cover = _png_upload("b.png")
+            with self.captureOnCommitCallbacks(execute=True):
+                look.save()
+            new_name = look.cover.name
+            self.assertNotEqual(old_name, new_name)
+            self.assertFalse((Path(directory) / old_name).exists(), "旧封面未回收")
+            self.assertTrue(Path(look.cover.path).exists(), "新封面被误删")
+
+    def test_article_delete_removes_cover(self):
+        from django.utils import timezone
+        with TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
+            article = Article.objects.create(title="养护", slug="care", column="地毯养护",
+                                             body="正文", cover=_png_upload(), published_at=timezone.now())
+            path = article.cover.path
+            self.assertTrue(Path(path).exists())
+            with self.captureOnCommitCallbacks(execute=True):
+                article.delete()
+            self.assertFalse(Path(path).exists())
+
+    def test_replace_rollback_keeps_original_files(self):
+        with TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
+            image = self.product.images.create(image=_png_upload())
+            old_name, old_path = image.image.name, image.image.path
+            with self.captureOnCommitCallbacks(execute=True):
+                with self.assertRaises(RuntimeError), transaction.atomic():
+                    image.image = _png_upload("replacement.png")
+                    image.save()
+                    raise RuntimeError("rollback")
+            image.refresh_from_db()
+            self.assertEqual(image.image.name, old_name)
+            self.assertTrue(Path(old_path).exists())
+
+    def test_delete_rollback_keeps_original_files(self):
+        with TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
+            image = self.product.images.create(image=_png_upload())
+            image_id, old_path = image.pk, image.image.path
+            with self.captureOnCommitCallbacks(execute=True):
+                with self.assertRaises(RuntimeError), transaction.atomic():
+                    image.delete()
+                    raise RuntimeError("rollback")
+            self.assertTrue(self.product.images.filter(pk=image_id).exists())
+            self.assertTrue(Path(old_path).exists())
+
+    def test_unrelated_update_does_not_delete_stored_image(self):
+        with TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
+            image = self.product.images.create(image=_png_upload())
+            old_name, old_path = image.image.name, image.image.path
+            image.image = "products/unsaved.webp"
+            image.order = 1
+            with self.captureOnCommitCallbacks(execute=True):
+                image.save(update_fields=("order",))
+            image.refresh_from_db()
+            self.assertEqual(image.image.name, old_name)
+            self.assertTrue(Path(old_path).exists())
+
+    def test_failed_save_keeps_original_cover(self):
+        with TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
+            article = Article.objects.create(title="原文", slug="original", body="正文", cover=_png_upload())
+            Article.objects.create(title="占用网址", slug="existing", body="正文")
+            old_name, old_path = article.cover.name, article.cover.path
+            article.slug = "existing"
+            article.cover = _png_upload("replacement.png")
+            with self.captureOnCommitCallbacks(execute=True):
+                with self.assertRaises(IntegrityError), transaction.atomic():
+                    article.save()
+            article.refresh_from_db()
+            self.assertEqual(article.cover.name, old_name)
+            self.assertTrue(Path(old_path).exists())
+
+    def test_shared_image_is_removed_only_after_last_reference(self):
+        with TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
+            image = self.product.images.create(image=_png_upload())
+            shared = self.product.images.create(image=image.image.name)
+            path = image.image.path
+            with self.captureOnCommitCallbacks(execute=True):
+                image.delete()
+            self.assertTrue(Path(path).exists())
+            with self.captureOnCommitCallbacks(execute=True):
+                shared.delete()
+            self.assertFalse(Path(path).exists())

@@ -42,6 +42,26 @@ class OptimizedImageAdmin(admin.ModelAdmin):
         super().save_model(request, obj, form, change)
 
 
+class PublishActionsMixin:
+    """为带 `published` 字段的模型提供批量上架/下架 action，免去逐行勾选。"""
+
+    @admin.action(description="上架所选（置为已发布）", permissions=["change"])
+    def publish_selected(self, request, queryset):
+        total = queryset.count()
+        updated = queryset.filter(published=False).update(published=True)
+        skipped = total - updated
+        note = f"，{skipped} 个已是上架状态" if skipped else ""
+        self.message_user(request, f"已上架 {updated} 个{note}。", messages.SUCCESS)
+
+    @admin.action(description="下架所选（取消发布，前台立即隐藏）", permissions=["change"])
+    def unpublish_selected(self, request, queryset):
+        total = queryset.count()
+        updated = queryset.filter(published=True).update(published=False)
+        skipped = total - updated
+        note = f"，{skipped} 个已是下架状态" if skipped else ""
+        self.message_user(request, f"已下架 {updated} 个，前台不再展示{note}。", messages.WARNING)
+
+
 class ProductImageInline(admin.StackedInline):
     model = ProductImage
     extra = 0
@@ -70,19 +90,22 @@ class SkuInline(admin.TabularInline):
 
 
 @admin.register(Category)
-class CategoryAdmin(OptimizedImageAdmin):
+class CategoryAdmin(PublishActionsMixin, OptimizedImageAdmin):
     image_fields = ("image",)
-    list_display = ("name", "line", "parent", "order", "slug")
-    list_filter = ("line",)
+    list_display = ("name", "line", "parent", "published", "order", "slug")
+    list_filter = ("line", "published")
+    list_editable = ("published", "order")
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
     ordering = ("line", "order", "id")
-    fields = ("name", "slug", "line", "parent", "image", "order", "seo_title", "seo_description")
+    actions = ("publish_selected", "unpublish_selected")
+    fields = ("name", "slug", "line", "parent", "image", "order", "published", "seo_title", "seo_description")
 
 
 @admin.register(Product)
-class ProductAdmin(OptimizedImageAdmin):
+class ProductAdmin(PublishActionsMixin, OptimizedImageAdmin):
     list_display = ("name", "line", "category", "price_display", "is_home", "is_new", "published", "order")
+    actions = ("publish_selected", "unpublish_selected")
     list_filter = ("line", "category", "price_mode", "published", "is_home", "is_new")
     search_fields = ("name", "slug", "material", "style", "craft", "features")
     list_editable = ("is_home", "is_new", "published", "order")
@@ -149,9 +172,10 @@ class SkuAdmin(admin.ModelAdmin):
 
 
 @admin.register(Look)
-class LookAdmin(OptimizedImageAdmin):
+class LookAdmin(PublishActionsMixin, OptimizedImageAdmin):
     image_fields = ("cover",)
     list_display = ("name", "scene", "curtain", "rug", "est_price_total", "is_home", "published", "order")
+    actions = ("publish_selected", "unpublish_selected")
     list_filter = ("scene", "is_home", "published")
     search_fields = ("name", "slug", "scene")
     list_editable = ("is_home", "published", "order")
@@ -170,9 +194,10 @@ class LookAdmin(OptimizedImageAdmin):
 
 
 @admin.register(CaseProject)
-class CaseProjectAdmin(OptimizedImageAdmin):
+class CaseProjectAdmin(PublishActionsMixin, OptimizedImageAdmin):
     image_fields = ("cover",)
     list_display = ("title", "scene", "city", "lines", "published", "order")
+    actions = ("publish_selected", "unpublish_selected")
     list_filter = ("scene", "published")
     search_fields = ("title", "city", "scale")
     list_editable = ("published", "order")
@@ -187,9 +212,10 @@ class CaseProjectAdmin(OptimizedImageAdmin):
 
 
 @admin.register(Article)
-class ArticleAdmin(OptimizedImageAdmin):
+class ArticleAdmin(PublishActionsMixin, OptimizedImageAdmin):
     image_fields = ("cover",)
     list_display = ("title", "column", "is_top", "published", "published_at")
+    actions = ("publish_selected", "unpublish_selected")
     list_filter = ("column", "is_top", "published")
     search_fields = ("title", "body")
     list_editable = ("is_top", "published")
