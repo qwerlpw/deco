@@ -33,7 +33,7 @@
     source.childNodes.forEach((node) => copy(node, result));
     return result.innerHTML;
   };
-  document.querySelectorAll("textarea.admin-richtext").forEach((textarea) => {
+  const initialize = () => document.querySelectorAll("textarea.admin-richtext").forEach((textarea) => {
     const toolbar = document.createElement("div");
     toolbar.className = "admin-richtext-toolbar";
     toolbar.setAttribute("role", "toolbar");
@@ -72,4 +72,9 @@
     textarea.after(toolbar, editor);
     textarea.hidden = true;
   });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initialize, {once: true});
+  } else {
+    initialize();
+  }
 })();

@@ -1,0 +1,12 @@
+<nav id="deco-nav-sidebar" aria-label="管理导航">
+  <div class="deco-side-brand">{% include 'admin/includes/deco_brand.html' %}<button class="deco-nav-close" type="button" aria-label="关闭管理导航" hidden>{% include 'admin/includes/deco_icon.html' with name='close' %}</button></div>
+  <div class="deco-nav-groups">
+    {% for group in deco_nav_groups %}
+    <div class="deco-nav-group"><p class="deco-nav-label">{{ group.title }}</p>
+      {% for link in group.links %}<a class="deco-nav-link{% if link.active %} active{% endif %}" href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{% include 'admin/includes/deco_icon.html' with name=link.label %}<span>{{ link.label }}</span></a>{% endfor %}
+    </div>
+    {% empty %}<p class="deco-nav-empty">暂无可管理的模块。</p>{% endfor %}
+  </div>
+  <div class="deco-side-note"><strong>好内容，是好生意的开始</strong><p>把产品与空间整理得更清晰，让顾客找到合适的选择。</p></div>
+  {% if site_url %}<a class="deco-nav-site" href="{{ site_url }}">{% include 'admin/includes/deco_icon.html' with name='external' %}查看官网</a>{% endif %}
+</nav>

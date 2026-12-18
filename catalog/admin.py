@@ -3,6 +3,7 @@ from io import BytesIO
 from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
+from django.db.models import Count, Q
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, HttpResponseNotAllowed
 from django.shortcuts import redirect
 from django.urls import path, reverse
@@ -104,7 +105,9 @@ class CategoryAdmin(PublishActionsMixin, OptimizedImageAdmin):
 
 @admin.register(Product)
 class ProductAdmin(PublishActionsMixin, OptimizedImageAdmin):
-    list_display = ("name", "line", "category", "price_display", "is_home", "is_new", "published", "order")
+    change_list_template = "admin/catalog/product/change_list.html"
+    change_form_template = "admin/catalog/product/change_form.html"
+    list_display = ("product_identity", "line", "price_display", "is_home", "is_new", "published", "order")
     actions = ("publish_selected", "unpublish_selected")
     list_filter = ("line", "category", "price_mode", "published", "is_home", "is_new")
     search_fields = ("name", "slug", "material", "style", "craft", "features")
@@ -128,7 +131,15 @@ class ProductAdmin(PublishActionsMixin, OptimizedImageAdmin):
         css = {"all": ("catalog/admin/admin.css",)}
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related("category")
+        return super().get_queryset(request).select_related("category").prefetch_related("images")
+
+    @admin.display(description="产品", ordering="name")
+    def product_identity(self, obj):
+        return format_html(
+            '<span class="deco-product-identity"><img src="{}" alt="" width="56" height="56" loading="lazy">'
+            '<span><strong>{}</strong><small>{}</small></span></span>',
+            obj.image_url, obj.name, obj.category.name,
+        )
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         if db_field.name == "detail":
@@ -279,6 +290,8 @@ class CityListFilter(admin.SimpleListFilter):
 
 @admin.register(Inquiry)
 class InquiryAdmin(admin.ModelAdmin):
+    change_list_template = "admin/catalog/inquiry/change_list.html"
+    change_form_template = "admin/catalog/inquiry/change_form.html"
     list_display = ("contact_name_display", "phone", "city", "intent_display", "status_display", "duplicate_display", "created_at", "status_actions")
     list_filter = ("status", "category_intent", CityListFilter)
     date_hierarchy = "created_at"
@@ -304,9 +317,15 @@ class InquiryAdmin(admin.ModelAdmin):
         if request.method == "POST":
             # Only transition_view may write status; a readonly form can still save a stale model.
             raise PermissionDenied
-        extra_context = {**(extra_context or {}), "show_save": False,
+        obj = self.get_object(request, object_id) if object_id and self.has_change_permission(request) else None
+        status_actions = self.status_actions(obj) if obj and self.has_change_permission(request, obj) else ""
+        extra_context = {**(extra_context or {}), "inquiry_status_actions": status_actions, "show_save": False,
                          "show_save_and_continue": False, "show_save_and_add_another": False}
         return super().changeform_view(request, object_id, form_url, extra_context)
+
+    def get_list_display(self, request):
+        fields = super().get_list_display(request)
+        return fields if self.has_change_permission(request) else tuple(field for field in fields if field != "status_actions")
 
     def has_delete_permission(self, request, obj=None):
         return request.user.is_superuser or (request.user.has_perm("catalog.delete_inquiry") and request.user.groups.filter(name="超级管理员").exists())
@@ -421,7 +440,63 @@ _admin_each_context = admin.site.each_context
 
 def _each_context_with_inquiry_badge(request):
     context = _admin_each_context(request)
-    context["unread_inquiry_count"] = Inquiry.objects.filter(status="new").count() if request.user.has_perm("catalog.view_inquiry") else 0
+    context.update(deco_nav_groups=[], deco_stats=[], deco_section_description="管理网站内容与客户咨询，处理日常工作。", unread_inquiry_count=0)
+    if not context["has_permission"]:
+        return context
+
+    models = {(app["app_label"], model["object_name"]): model
+              for app in context["available_apps"] for model in app["models"]}
+    index_url = reverse(f"{admin.site.name}:index")
+    context["deco_nav_groups"].append({"title": "工作台", "links": [
+        {"label": "工作台首页", "url": index_url, "active": request.path == index_url},
+    ]})
+    for title, app_label, names in (
+        ("内容管理", "catalog", ("Product", "Category", "Look", "CaseProject", "Article", "ProductImage", "Sku")),
+        ("询盘管理", "catalog", ("Inquiry",)),
+        ("站点设置", "catalog", ("SiteConfig", "HeroSlide", "Qualification")),
+        ("权限管理", "auth", ("User", "Group")),
+    ):
+        links = []
+        for name in names:
+            model = models.get((app_label, name), {})
+            url = model.get("admin_url") or model.get("add_url")
+            if url:
+                links.append({"label": model["name"], "url": url, "active": request.path.startswith(url)})
+        if links:
+            context["deco_nav_groups"].append({"title": title, "links": links})
+
+    page = getattr(request.resolver_match, "url_name", "") or ""
+    if page.startswith("catalog_product_"):
+        context["deco_section_description"] = "维护产品资料、图片与规格，管理发布状态和首页推荐。"
+    elif page.startswith("catalog_inquiry_"):
+        context["deco_section_description"] = "查看客户需求，通过状态操作记录联系与成交结果。"
+
+    product_url = models.get(("catalog", "Product"), {}).get("admin_url")
+    inquiry_url = models.get(("catalog", "Inquiry"), {}).get("admin_url")
+    if product_url and page in ("index", "catalog_product_changelist"):
+        counts = Product.objects.aggregate(total=Count("pk"), published_count=Count("pk", filter=Q(published=True)),
+                                           draft=Count("pk", filter=Q(published=False)), home=Count("pk", filter=Q(is_home=True)))
+        for label, key, query, note in (
+            ("产品总数", "total", "", "全部产品资料"),
+            ("已发布产品", "published_count", "?published__exact=1", "已上架产品"),
+            ("待发布产品", "draft", "?published__exact=0", "未发布产品"),
+            ("首页推荐", "home", "?is_home__exact=1", "已勾选首页推荐"),
+        ):
+            context["deco_stats"].append({"label": label, "value": counts[key], "url": product_url + query, "note": note})
+    if inquiry_url:
+        if page in ("index", "catalog_inquiry_changelist"):
+            counts = Inquiry.objects.aggregate(total=Count("pk"), unread=Count("pk", filter=Q(status="new")),
+                                               contacted=Count("pk", filter=Q(status="contacted")), won=Count("pk", filter=Q(status="won")))
+            context["unread_inquiry_count"] = counts["unread"]
+            for label, key, query, note in (
+                ("询盘总数", "total", "", "全部客户询盘"),
+                ("未读询盘", "unread", "?status__exact=new", "等待首次联系"),
+                ("已联系", "contacted", "?status__exact=contacted", "已联系的客户"),
+                ("已成交", "won", "?status__exact=won", "已标记成交"),
+            ):
+                context["deco_stats"].append({"label": label, "value": counts[key], "url": inquiry_url + query, "note": note})
+        else:
+            context["unread_inquiry_count"] = Inquiry.objects.filter(status="new").count()
     return context
 
 

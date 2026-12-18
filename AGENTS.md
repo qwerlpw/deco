@@ -1,6 +1,6 @@
 # AGENTS.md · DECO 窗帘地毯官网
 
-最后更新：2026-12-17。开工前先读本文件；完成一轮改动后更新进展与待办，删除过期信息。
+最后更新：2026-12-18。开工前先读本文件；完成一轮改动后更新进展与待办，删除过期信息。
 
 ## 项目与业务口径
 
@@ -35,9 +35,12 @@
 .venv/bin/python manage.py migrate
 ```
 
-首次安装与管理员创建见 `README.md`。前端修改后运行 `npm test` 与 `npm run build`，提交更新的构建产物；本次后端补丁不改前端 bundle。
+首次安装与管理员创建见 `README.md`。前端修改后运行 `npm test` 与 `npm run build`，提交更新的构建产物。管理样式/脚本位于 `static/catalog/admin/`，模板位于 `templates/admin/`，保留原生 Django media 与功能 IDs。
 
 ## 当前进展
+
+- 2026-12-18 用户选择 A「青雾工作台」：真实登录、权限导航/统计、产品列表与编辑、询盘只读工作台及官网页脚/移动管理员入口。详见 `docs/admin-mist-design.md`；Django 74 项、Node 8 项与构建通过，无新增迁移。
+- 管理模板继承原生 Django 模板；保留图片/SKU inline、list_editable、CSRF、批量上下架与询盘普通 POST 403。富文本脚本等待 DOM 完成后初始化。
 
 - 基线提交 `7b95d86`：v1.2 页面、清单留资、三角色后台、图片优化、在线备份与部署文档；原有 Django 43 项、Node 8 项测试通过。
 - 本次补丁：分类发布开关与迁移 0007、五类内容批量上下架、删除/替换图片后的文件回收。

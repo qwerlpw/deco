@@ -1,0 +1,21 @@
+{% extends 'admin/base_site.html' %}
+{% load i18n static log %}
+{% block bodyclass %}{{ block.super }} dashboard deco-dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}<div class="deco-page-heading"><span class="deco-eyebrow">DECO · 内容与客户</span><h1>管理工作台</h1><p>{% if deco_section_description %}{{ deco_section_description }}{% else %}把内容整理清晰，让每一次沟通更有准备。{% endif %}</p></div>{% endblock %}
+{% block content %}
+{% include 'admin/includes/deco_stats.html' %}
+<div class="deco-dashboard-layout">
+  <div id="content-main">
+    {% for app in available_apps %}
+    <section class="deco-panel deco-modules" aria-labelledby="deco-app-{{ app.app_label }}"><div class="deco-panel-heading"><h2 id="deco-app-{{ app.app_label }}">{{ app.name }}</h2><span>选择要管理的内容</span></div><div class="deco-module-grid">
+      {% for model in app.models %}<div class="deco-module-card"><span class="deco-module-icon">{% include 'admin/includes/deco_icon.html' with name=model.name %}</span><h3>{% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}</h3><div class="deco-module-actions">{% if model.admin_url %}<a href="{{ model.admin_url }}">{% if model.view_only %}查看{% else %}管理{% endif %}{% include 'admin/includes/deco_icon.html' with name='arrow' %}</a>{% endif %}{% if model.add_url %}<a href="{{ model.add_url }}">新增</a>{% endif %}</div></div>{% endfor %}
+    </div></section>
+    {% empty %}<section class="deco-panel deco-empty"><h2>暂无可管理的模块</h2><p>当前账号还没有管理权限，请联系管理员配置。</p></section>{% endfor %}
+  </div>
+  <aside class="deco-dashboard-aside" aria-label="工作台提示">
+    <section class="deco-panel deco-advice"><span class="deco-eyebrow">让管理，更从容</span><h2>从一帘一毯，到理想空间</h2><img class="deco-advice-image" src="{% static 'catalog/demo/living-1200.webp' %}" alt="窗帘与地毯搭配的客厅空间" width="1200" height="800"><p>完整产品图片与预估口径，让每一份询盘都从清晰的信息开始。</p>{% if site_url %}<a class="deco-button" href="{{ site_url }}">查看官网{% include 'admin/includes/deco_icon.html' with name='arrow' %}</a>{% endif %}</section>
+    <section class="deco-panel deco-recent"><div class="deco-panel-heading"><h2>我的近期操作</h2></div>{% get_admin_log 6 as admin_log for_user user %}{% if admin_log %}<ul class="deco-recent-list">{% for entry in admin_log %}<li><span class="deco-log-type">{% if entry.is_addition %}新增{% elif entry.is_change %}修改{% elif entry.is_deletion %}删除{% endif %}</span>{% if entry.is_deletion or not entry.get_admin_url %}<span>{{ entry.object_repr }}</span>{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}<small>{{ entry.action_time|date:'m-d H:i' }}</small></li>{% endfor %}</ul>{% else %}<p class="deco-recent-empty">暂无操作记录。开始管理后，这里会显示你的近期操作。</p>{% endif %}</section>
+  </aside>
+</div>
+{% endblock %}

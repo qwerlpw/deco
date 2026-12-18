@@ -1,6 +1,15 @@
 @import "tailwindcss";
+
+.admin-entry{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--muted)}
+.admin-entry svg{width:16px;height:16px;flex-shrink:0}
+.admin-entry:hover{color:var(--brand)}
+.footer-links .admin-entry{min-height:44px}
+.mobile-ssr-nav .admin-entry{font-size:12px;min-height:30px}
+.menu-dialog nav .admin-entry{font-size:15px;margin-top:8px}
 @source "../templates/catalog";
 @source "./islands.js";
+
+@media(max-width:800px){.site-header .mobile-ssr-nav{flex-wrap:wrap;align-items:center;gap:8px 20px}}
 @theme {
   --color-fog: #F6F8F7; --color-ink: #1C2B26; --color-brand: #2E5D4F;
   --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;

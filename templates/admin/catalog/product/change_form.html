@@ -1,0 +1,9 @@
+{% extends 'admin/change_form.html' %}
+{% block content_title %}<div class="deco-page-heading"><span class="deco-eyebrow">内容管理 · 产品资料</span><h1>{% if add %}新增产品{% else %}编辑产品{% endif %}</h1><p>{{ deco_section_description|default:'完整的产品资料，是清晰沟通的开始。' }}</p></div>{% endblock %}
+{% block deco_edit_aside %}
+<section class="deco-panel deco-advice"><span class="deco-eyebrow">产品整理</span><h2>{% if original %}{{ original.name }}{% else %}准备一份完整的产品资料{% endif %}</h2>
+{% if original %}<dl class="deco-detail-list"><div><dt>品类</dt><dd>{{ original.get_line_display }}</dd></div><div><dt>分类</dt><dd>{{ original.category|default:'未设置' }}</dd></div><div><dt>发布状态</dt><dd>{% if original.published %}已发布{% else %}待发布{% endif %}</dd></div><div><dt>预估价格</dt><dd>{{ original.price_display }} / {{ original.price_unit }}</dd></div></dl>{% endif %}
+<p>先完善名称、分类与产品介绍，再整理图片和规格。发布前确认预估基准与服务范围。</p></section>
+<section class="deco-panel deco-advice"><h2>发布前，检查这些内容</h2><ul class="deco-checklist"><li>产品图片与封面清晰完整</li><li>窗帘或地毯专属字段准确</li><li>价格、单位与预估基准一致</li><li>规格与起订量已确认</li></ul><p class="deco-small-note">侧栏展示已保存的信息，修改后请使用表单中的保存按钮。</p></section>
+{% include 'admin/includes/deco_editor_aside.html' %}
+{% endblock %}

@@ -1,0 +1,2 @@
+{% extends "admin/change_form.html" %}
+{% block content %}<div class="deco-edit-layout"><div class="deco-edit-main">{{ block.super }}</div>{% if not is_popup %}<aside class="deco-edit-aside" aria-label="管理提示">{% block deco_edit_aside %}{% include 'admin/includes/deco_editor_aside.html' %}{% endblock %}</aside>{% endif %}</div>{% endblock %}

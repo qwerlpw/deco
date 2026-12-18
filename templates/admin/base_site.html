@@ -1,11 +1,31 @@
 {% extends "admin/base.html" %}
-{% block title %}DECO 后台{% endblock %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | DECO 青雾工作台{% endblock %}
+{% block dark-mode-vars %}{% endblock %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'catalog/admin/mist.js' %}" defer></script>{% endblock %}
+{% block responsive %}{{ block.super }}<meta name="color-scheme" content="light"><link rel="stylesheet" href="{% static 'catalog/admin/mist.css' %}">{% endblock %}
+
 {% block branding %}
-<h1 id="site-name"><a href="{% url 'admin:index' %}">DECO 软装管理</a></h1>
-{% if unread_inquiry_count %}<a class="inquiry-unread-badge" href="{% url 'admin:catalog_inquiry_changelist' %}">未读询盘 {{ unread_inquiry_count }}</a>{% endif %}
+<button class="deco-mobile-toggle" type="button" aria-label="打开管理导航" aria-controls="deco-nav-sidebar" aria-expanded="false" hidden>{% include 'admin/includes/deco_icon.html' with name='menu' %}</button>
+<a class="deco-workspace-name" href="{% url 'admin:index' %}">青雾工作台</a>
 {% endblock %}
-{% block extrastyle %}{{ block.super }}
-<style>
-.inquiry-unread-badge{display:inline-flex;align-items:center;margin:5px 0 0 16px;padding:4px 10px;border-radius:20px;background:#b42318;color:#fff!important;font-size:12px;font-weight:700;text-decoration:none}
-</style>
-{% endblock %}
+
+{% block usertools %}{% if has_permission %}
+<div id="user-tools">
+  {% if site_url %}<a class="deco-site-link" href="{{ site_url }}" aria-label="查看官网">{% include 'admin/includes/deco_icon.html' with name='external' %}<span>查看官网</span></a>{% endif %}
+  {% if unread_inquiry_count %}<a class="inquiry-unread-badge" href="{% url 'admin:catalog_inquiry_changelist' %}">未读询盘 {{ unread_inquiry_count }}</a>{% endif %}
+  <details class="deco-account">
+    <summary aria-label="账号菜单：{{ user.get_username }}"><span class="deco-avatar" aria-hidden="true">{% firstof user.get_short_name|first user.get_username|first 'D' %}</span><span class="deco-account-name">{% firstof user.get_short_name user.get_username %}<small>{% if user.is_superuser %}超级管理员{% else %}管理账号{% endif %}</small></span>{% include 'admin/includes/deco_icon.html' with name='chevron' %}</summary>
+    <div class="deco-account-menu">
+      {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">修改密码</a>{% endif %}
+      <form id="logout-form" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit">退出登录</button></form>
+    </div>
+  </details>
+</div>
+{% endif %}{% endblock %}
+
+{% block nav-sidebar %}{% include 'admin/nav_sidebar.html' %}{% endblock %}
+{% block content_title %}{% if title %}<div class="deco-page-heading"><span class="deco-eyebrow">DECO · 管理工作台</span><h1>{{ title }}</h1>{% if deco_section_description %}<p>{{ deco_section_description }}</p>{% endif %}</div>{% endif %}{% endblock %}
+{% block footer %}<span class="deco-footer-note">DECO 青雾工作台 · 让每一份内容更清晰</span>{% endblock %}
+{% block extrabody %}{{ block.super }}{% if not is_popup and has_permission %}<button type="button" class="deco-nav-backdrop" aria-label="关闭管理导航" hidden></button>{% endif %}{% endblock %}

@@ -1,0 +1,3 @@
+{% if deco_stats %}<div class="deco-stats" aria-label="当前管理数据">
+{% for stat in deco_stats %}{% if stat.url %}<a class="deco-stat" href="{{ stat.url }}">{% else %}<div class="deco-stat">{% endif %}<span class="deco-stat-label">{{ stat.label }}{% include 'admin/includes/deco_icon.html' with name=stat.label %}</span><strong>{{ stat.value }}</strong>{% if stat.note %}<small>{{ stat.note }}</small>{% endif %}{% if stat.url %}</a>{% else %}</div>{% endif %}{% endfor %}
+</div>{% endif %}

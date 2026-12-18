@@ -18,6 +18,25 @@ class PageTests(TestCase):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
 
+    def test_admin_entry_is_available_without_javascript_and_respects_staff_status(self):
+        from django.contrib.auth import get_user_model
+        from django.urls import reverse
+
+        login_url = reverse("admin:login") + "?next=" + reverse("admin:index")
+        response = self.client.get("/")
+        self.assertContains(response, f'href="{login_url}"', count=3)
+        self.assertContains(response, "管理员登录", count=3)
+        visitor = get_user_model().objects.create_user("visitor", is_staff=False)
+        self.client.force_login(visitor)
+        self.assertContains(self.client.get("/"), f'href="{login_url}"', count=3)
+        visitor.is_staff = True
+        visitor.save(update_fields=("is_staff",))
+        response = self.client.get("/")
+        self.assertContains(response, 'class="admin-entry" href="/admin/"', count=3)
+        self.assertContains(response, "管理后台", count=3)
+        self.client.logout()
+        self.assertRedirects(self.client.get(reverse("admin:index")), login_url)
+
     def test_filter_is_server_rendered_and_ajax_uses_same_result(self):
         response = self.client.get("/curtains/?material=棉麻")
         self.assertEqual(response.status_code, 200)

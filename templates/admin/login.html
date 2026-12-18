@@ -1,0 +1,29 @@
+{% extends 'admin/base_site.html' %}
+{% load i18n static %}
+{% block title %}{% if form.errors %}登录出错 | {% endif %}登录 | DECO 青雾工作台{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/login.css' %}">{{ form.media }}{% endblock %}
+{% block bodyclass %}{{ block.super }} login deco-login{% endblock %}
+{% block header %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="deco-login-screen">
+  <aside class="deco-login-story" aria-label="DECO 软装管理介绍">{% include 'admin/includes/deco_brand.html' %}<div class="deco-login-story-content"><span class="deco-eyebrow">DECO · 青雾工作台</span><h1>好内容，<br>是好生意的开始。</h1><p>把一帘一毯与理想空间整理清晰，<br>让每一次选择，都有合适的开始。</p><img src="{% static 'catalog/demo/living-1200.webp' %}" alt="自然光下的客厅窗帘与地毯搭配" width="1200" height="800"><div class="deco-login-features"><span>内容有序</span><span>沟通从容</span><span>权限清晰</span></div></div><small class="deco-story-footer">DECO 窗帘 · 地毯</small></aside>
+  <div class="deco-login-side"><div id="content-main"><span class="deco-eyebrow">欢迎回来</span><h2>登录管理工作台</h2><p class="deco-login-intro">使用你的管理账号，继续今天的工作。</p>
+    {% if form.errors and not form.non_field_errors %}<p class="errornote" role="alert" tabindex="-1">请检查下方账号与密码。</p>{% endif %}
+    {% for error in form.non_field_errors %}<p class="errornote" role="alert" tabindex="-1">{{ error }}</p>{% endfor %}
+    {% if user.is_authenticated %}<p class="errornote" role="alert">当前已登录为 {{ username }}，该账号没有访问此页面的权限。请使用其他管理账号登录。</p>{% endif %}
+    <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+      <div class="form-row">{{ form.username.label_tag }}{{ form.username }}{{ form.username.errors }}</div>
+      <div class="form-row">{{ form.password.label_tag }}<div class="deco-password-wrap">{{ form.password }}<button class="deco-password-toggle" type="button" aria-controls="{{ form.password.id_for_label }}" aria-label="显示密码" aria-pressed="false" hidden>{% include 'admin/includes/deco_icon.html' with name='eye' %}</button></div>{{ form.password.errors }}</div>
+      <input type="hidden" name="next" value="{{ next }}">
+      {% url 'admin_password_reset' as password_reset_url %}{% if password_reset_url %}<div class="password-reset-link"><a href="{{ password_reset_url }}">忘记账号或密码？</a></div>{% endif %}
+      <div class="submit-row"><input type="submit" value="登录工作台"></div>
+    </form>
+    <p class="deco-login-help">账号与权限由管理员分配。<br>如需帮助，请联系站点管理员。</p>
+    {% if site_url %}<a class="deco-login-return" href="{{ site_url }}">返回 DECO 官网{% include 'admin/includes/deco_icon.html' with name='arrow' %}</a>{% endif %}
+  </div></div>
+</div>
+{% endblock %}

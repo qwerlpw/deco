@@ -1,0 +1,8 @@
+{% extends 'admin/change_form.html' %}
+{% block content_title %}<div class="deco-page-heading"><span class="deco-eyebrow">客户沟通 · 原始需求</span><h1>询盘详情</h1><p>{{ deco_section_description|default:'查看原始需求与产品清单，记录后续跟进状态。' }}</p></div>{% endblock %}
+{% block deco_edit_aside %}
+<section class="deco-panel deco-advice"><span class="deco-eyebrow">询盘跟进</span><h2>{{ original.contact_name|default:'客户需求' }}</h2><dl class="deco-detail-list"><div><dt>当前状态</dt><dd>{{ original.get_status_display }}</dd></div><div><dt>品类意向</dt><dd>{{ original.get_category_intent_display }}</dd></div><div><dt>城市</dt><dd>{{ original.city|default:'未填写' }}</dd></div><div><dt>更新时间</dt><dd>{{ original.updated_at|date:'Y-m-d H:i' }}</dd></div></dl>
+{% if has_change_permission and inquiry_status_actions %}<div class="deco-inquiry-actions"><h3>状态操作</h3>{{ inquiry_status_actions }}</div>{% endif %}
+<p>联系资料与需求保持只读。跟进后使用状态操作记录结果。</p></section>
+<section class="deco-panel deco-advice"><h2>让沟通更有准备</h2><p>回电前查看客户的品类意向、尺寸与产品清单，结合服务城市确认下一步。</p><p class="deco-small-note">客户提交的内容保留原始记录，便于后续沟通核对。</p></section>
+{% endblock %}
