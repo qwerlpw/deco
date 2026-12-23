@@ -1,6 +1,6 @@
 # DECO Android WebView 第一版设计
 
-状态：方案供用户确认；尚未创建 Android 工程或编写 App 代码。
+状态：用户已确认并授权实现；实施与验收进展见 `../../android-progress.md`。
 
 ## 已确认的目标
 
@@ -22,6 +22,7 @@
 - `10.0.2.2` 是 Android 模拟器访问电脑本地服务的地址；Django 仍绑定电脑 `127.0.0.1:8000`。
 - 后端开发启动环境设置 `DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,10.0.2.2`，避免 Django 拒绝模拟器 Host。通过启动配置提供该值，不扩大生产默认配置，不关闭 CSRF。
 - 基础地址集中在 Android 构建配置中，开发时可覆盖。第一版交付 debug APK；HTTP 只在 debug 配置中放行 `10.0.2.2`，release 配置不放行明文 HTTP。
+- 实机验收确认的 Android 17 兼容补充：target 37 访问局域网必须请求 `ACCESS_LOCAL_NETWORK`。仅 debug 声明；连接 `10.0.2.2` 前请求系统授权，拒绝提供说明与重试。release 仍只使用互联网权限。依据：[Android 官方说明](https://developer.android.com/privacy-and-security/local-network-permission)。
 - 访问失败显示中文说明与重试按钮，提醒检查 PyCharm 服务。网站返回的表单错误、403 与 404 继续交给网页显示；只对主页面连接失败显示原生错误页。
 
 ## 顾客与管理员流程

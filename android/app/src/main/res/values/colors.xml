@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="deco_background">#F6F8F6</color>
+    <color name="deco_primary">#356B58</color>
+    <color name="deco_ink">#20352C</color>
+</resources>

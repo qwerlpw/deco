@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "catalog/management/commands/start_local.py": {
-    "mtime": 1797346581.5605445,
-    "seen": 1797348091.4290829,
-    "ast_hash": "65932f98a47776dbe538e617c1bd2931",
+    "mtime": 1798001712.2257524,
+    "seen": 1798001908.339116,
+    "ast_hash": "29953b75ca42d20033ff6a116dd2d96e",
     "semantic_hash": ""
   },
   "catalog/middleware.py": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "catalog/tests_content.py": {
-    "mtime": 1797577405.8638167,
-    "seen": 1797583525.660434,
-    "ast_hash": "948c1c617122ba52998f3d7c72ca6dbe",
+    "mtime": 1798000653.2709665,
+    "seen": 1798001908.3391309,
+    "ast_hash": "30fbc4ee2b74733c1770e0562d4e7db4",
     "semantic_hash": ""
   },
   "catalog/tests_images.py": {
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "catalog/views.py": {
-    "mtime": 1797518624.342175,
-    "seen": 1797518869.30867,
-    "ast_hash": "17056380ec798960682363db516aa28f",
+    "mtime": 1798000667.9989822,
+    "seen": 1798001908.339134,
+    "ast_hash": "d7c81c6c28f26f10d423c7b84b90e23d",
     "semantic_hash": ""
   },
   "deco/__init__.py": {
@@ -702,9 +702,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1797583522.8763828,
-    "seen": 1797583525.6604521,
-    "ast_hash": "4df34d3371962afb2809fab3cb2b0cea",
+    "mtime": 1798001905.7628314,
+    "seen": 1798001908.3391502,
+    "ast_hash": "6bc1ea54bd8174e7bd284fd5559c5816",
     "semantic_hash": ""
   },
   "docs/admin-patch-integration.md": {
@@ -825,6 +825,114 @@
     "mtime": 1797577405.8070598,
     "seen": 1797583525.660482,
     "ast_hash": "c2d0bbaf837d6da5c83ba3b89c98d01b",
+    "semantic_hash": ""
+  },
+  "android/app/build.gradle.kts": {
+    "mtime": 1797995222.7931025,
+    "seen": 1797995714.21514,
+    "ast_hash": "df69ac1e53543ab6433623f5f86b0983",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/assets/admin-downloads.js": {
+    "mtime": 1797999988.2631218,
+    "seen": 1798001908.339095,
+    "ast_hash": "ecefb1c9a5a4d9736c05d7145d64f5b0",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/deco/app/AppActivity.kt": {
+    "mtime": 1797998693.79698,
+    "seen": 1798001908.339096,
+    "ast_hash": "e3d8fa4d3663aa02d65331bcecc5ec3b",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/deco/app/DownloadRules.kt": {
+    "mtime": 1797950418.09634,
+    "seen": 1797995714.215146,
+    "ast_hash": "018df09bc59920e610cbdafe485fa8b9",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/deco/app/ExcelDownloads.kt": {
+    "mtime": 1797950620.18903,
+    "seen": 1797995714.215147,
+    "ast_hash": "faa8393ca57a3951f51067f7538d1720",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/deco/app/WebNavigationPolicy.kt": {
+    "mtime": 1797993811.766376,
+    "seen": 1797995714.215148,
+    "ast_hash": "7724a75cd7f7dbed9986545f4b939a19",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/deco/app/DownloadRulesTest.kt": {
+    "mtime": 1797950377.9350216,
+    "seen": 1797995714.2151492,
+    "ast_hash": "913041e632906f45cf3d8b45fdf4de6e",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/deco/app/WebNavigationPolicyTest.kt": {
+    "mtime": 1797993770.6781967,
+    "seen": 1797995714.21515,
+    "ast_hash": "d1800007a61d9a9365e784e9ff21a6df",
+    "semantic_hash": ""
+  },
+  "android/build.gradle.kts": {
+    "mtime": 1797993811.278143,
+    "seen": 1797995714.21515,
+    "ast_hash": "5fdd41f872f8150ae0134f4d7ba2973b",
+    "semantic_hash": ""
+  },
+  "android/gradlew": {
+    "mtime": 1797993751.765376,
+    "seen": 1797995714.215151,
+    "ast_hash": "a43be8432bac3ffd05b3769aa42fe996",
+    "semantic_hash": ""
+  },
+  "android/settings.gradle.kts": {
+    "mtime": 1797993811.2483473,
+    "seen": 1797995714.215152,
+    "ast_hash": "c92bf689ed2e4c07f783ab8ac9f735d4",
+    "semantic_hash": ""
+  },
+  "android/README.md": {
+    "mtime": 1798001905.8771837,
+    "seen": 1798001908.3391519,
+    "ast_hash": "7512a3cadcb5a081c57831fe10da0545",
+    "semantic_hash": ""
+  },
+  "docs/android-progress.md": {
+    "mtime": 1798001905.76248,
+    "seen": 1798001908.339156,
+    "ast_hash": "ac388b6237d2a6a4bcc4ef56c00c01e2",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-12-22-android-webview.md": {
+    "mtime": 1797950175.2928796,
+    "seen": 1797995714.215214,
+    "ast_hash": "9d1880189c3ae112dcc63e9457b5102c",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-22-android-webview-design.md": {
+    "mtime": 1797998791.2472322,
+    "seen": 1798001908.339168,
+    "ast_hash": "56e68da1bd465f3a0b45806371006a5b",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/js/admin-downloads.test.cjs": {
+    "mtime": 1797999987.4441109,
+    "seen": 1798001908.339103,
+    "ast_hash": "5f457a2f344bf4b06be9df34c67a3f85",
+    "semantic_hash": ""
+  },
+  "catalog/tests_local_start.py": {
+    "mtime": 1798001711.1610115,
+    "seen": 1798001908.3391318,
+    "ast_hash": "a1751d65c5c4ab49a5d5bb92bc72cc14",
+    "semantic_hash": ""
+  },
+  "docs/android-verification.md": {
+    "mtime": 1798001905.7619302,
+    "seen": 1798001908.339157,
+    "ast_hash": "bc52e07c062e158a159ee19d4df14039",
     "semantic_hash": ""
   },
   "package-lock.json": {

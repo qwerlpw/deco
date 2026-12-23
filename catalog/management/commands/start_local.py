@@ -15,6 +15,8 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if not settings.DEBUG:
             raise CommandError("start_local 仅用于 DEBUG=1 的本地开发环境。")
+        if "10.0.2.2" not in settings.ALLOWED_HOSTS:
+            settings.ALLOWED_HOSTS = [*settings.ALLOWED_HOSTS, "10.0.2.2"]
         call_command("migrate", verbosity=1)
         if not Product.objects.exists():
             call_command("seed", verbosity=1)

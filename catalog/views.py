@@ -8,6 +8,7 @@ from django.template.loader import render_to_string
 from django.templatetags.static import static
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from django.views.decorators.vary import vary_on_headers
 from .api import published_looks
 from .forms import InquiryForm
 from .models import Product, Category, Look, CaseProject, Article, Qualification, HeroSlide, SiteConfig
@@ -63,6 +64,7 @@ FILTERS = {
             ("features", "特性", ["宠物友好", "易清洁", "防滑底", "静音"])],
 }
 
+@vary_on_headers("X-Requested-With")
 def product_list(request, line, category_slug=None):
     products = products_query().filter(line=line)
     category = get_object_or_404(Category, slug=category_slug, line=line, published=True) if category_slug else None

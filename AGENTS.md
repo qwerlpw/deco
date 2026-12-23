@@ -1,6 +1,6 @@
 # AGENTS.md · DECO 窗帘地毯官网
 
-最后更新：2026-12-18。开工前先读本文件；完成一轮改动后更新进展与待办，删除过期信息。
+最后更新：2026-12-23。开工前先读本文件；完成一轮改动后更新进展与待办，删除过期信息。
 
 ## 项目与业务口径
 
@@ -14,7 +14,7 @@
 ## 协作规则
 
 1. 工作分支为 `codex/requirements-implementation`；只有用户明确验收确认后才合并 main。
-2. 未经用户明确授权，不自动提交或推送。本次用户已授权将沙箱补丁合入开发分支、验证并推送；这不代表授权合并 main。
+2. 未经用户明确授权，不自动提交或推送。本轮用户已确认 Android 实施方案（含验证、提交和发布开发分支）；这不代表授权合并 main。
 3. 开始前检查 Git 状态，保留用户已有改动，不把本地 IDE 配置顺带提交。
 4. 使用能完整解决问题的最小改动；不顺手重构前端或留资、限流、导出逻辑。
 5. 运行相关测试、迁移一致性与系统检查，再报告结果；演示 seed 不是日常验收命令，显式执行会覆盖演示 slug 下的编辑内容。
@@ -38,6 +38,9 @@
 首次安装与管理员创建见 `README.md`。前端修改后运行 `npm test` 与 `npm run build`，提交更新的构建产物。管理样式/脚本位于 `static/catalog/admin/`，模板位于 `templates/admin/`，保留原生 Django media 与功能 IDs。
 
 ## 当前进展
+
+- 2026-12-23 Android WebView 第一版：`android/` 工程和 debug APK，复用官网/青雾后台。Android Studio 打开 android；PyCharm 使用“DECO App 后端”配置。默认 10.0.2.2:8000，Android 17 仅 debug 请求局域网权限。
+- Android 11 项 JVM、导出 JS 回归、Django 76 项、Node 8 项与前端构建通过；模拟器真实上传、分类 opener、角色、询盘状态与 Excel 保存/旋转通过。仅修补 product_list 的 HTML/JSON 缓存 Vary，无新增业务 API 或迁移。详见 `docs/android-verification.md`、`docs/android-progress.md`、`android/README.md`。
 
 - 2026-12-18 用户选择 A「青雾工作台」：真实登录、权限导航/统计、产品列表与编辑、询盘只读工作台及官网页脚/移动管理员入口。详见 `docs/admin-mist-design.md`；Django 74 项、Node 8 项与构建通过，无新增迁移。
 - 管理模板继承原生 Django 模板；保留图片/SKU inline、list_editable、CSRF、批量上下架与询盘普通 POST 403。富文本脚本等待 DOM 完成后初始化。

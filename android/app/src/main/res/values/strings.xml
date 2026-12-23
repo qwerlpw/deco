@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DECO</string>
+    <string name="loading_page">正在加载页面</string>
+    <string name="connection_error_title">暂时无法连接</string>
+    <string name="connection_error_message">请确认电脑上的 PyCharm / Django 服务已启动，并检查网络连接后重试。</string>
+    <string name="retry">重试</string>
+    <string name="close_window">关闭窗口</string>
+    <string name="no_dialer">未找到可用的拨号应用。</string>
+    <string name="no_browser">未找到可用的浏览器。</string>
+    <string name="no_file_chooser">无法打开文件选择器，请检查设备上的文件应用。</string>
+    <string name="file_chooser_busy">请先完成或取消当前文件选择，再重新选择。</string>
+    <string name="unsupported_link">无法打开此类型的链接。</string>
+    <string name="invalid_file_selection">无法读取所选文件，请从系统文件选择器重新选择。</string>
+    <string name="local_network_title">需要连接电脑上的网站</string>
+    <string name="local_network_message">Android 17 需要允许附近设备 / 局域网访问，才能连接电脑上的 Django 服务。请在系统提示中允许；若已拒绝，可在 App 设置中开启权限后重试。</string>
+</resources>

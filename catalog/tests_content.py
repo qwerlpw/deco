@@ -1,5 +1,6 @@
 import json
-from django.test import TestCase
+from django.conf import settings
+from django.test import TestCase, override_settings
 from .models import Product, Category, Article, Look, CaseProject, SiteConfig
 
 class PageTests(TestCase):
@@ -44,6 +45,23 @@ class PageTests(TestCase):
         self.assertEqual(response.context["result_count"], 1)
         response = self.client.get("/curtains/?material=真丝", HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertEqual(response.json()["count"], 0)
+
+    @override_settings(
+        MIDDLEWARE=["django.middleware.cache.UpdateCacheMiddleware", *settings.MIDDLEWARE,
+                    "django.middleware.cache.FetchFromCacheMiddleware"],
+        CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+                            "LOCATION": "android-html-json-variants"}},
+    )
+    def test_cached_ajax_filter_does_not_replace_full_page_on_return(self):
+        url = "/curtains/?material=棉麻"
+        fragment = self.client.get(url, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        self.assertEqual(fragment.json()["count"], 1)
+        page = self.client.get(url)
+        self.assertTrue(page["Content-Type"].startswith("text/html"))
+        self.assertContains(page, "<!doctype html>")
+        self.assertContains(page, "棉麻光影")
+        for response in (fragment, page):
+            self.assertIn("x-requested-with", response.get("Vary", "").lower())
 
     def test_structured_data_is_usable_without_javascript(self):
         response = self.client.get("/products/linen/")
