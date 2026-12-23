@@ -9,4 +9,4 @@
 - 验证：Android 11 项 JVM、导出 JS 回归、Django 76 项、既有 Node 8 项与 Vite build 通过；lint 0 error。模拟器浏览、清单留资、角色、上传、分类、发布排序、询盘状态、Excel 保存/取消/旋转和重试均验证。
 - 最终 APK 已切回 10.0.2.2:8000；提供 PyCharm **DECO App 后端** 配置。本地 start_local 已支持模拟器 Host；也可使用新的运行配置。
 
-详细证据：`docs/android-verification.md`；使用步骤：`android/README.md`。代码与 APK 正在交付并同步 PyCharm 副本；保留原数据库、媒体和 6 个暂存 IDE 文件。
+详细证据：`docs/android-verification.md`；使用步骤：`android/README.md`。代码已发布到 GitHub 开发分支，APK 与 Android 工程已同步 PyCharm 副本；原数据库、媒体和 6 个暂存 IDE 文件保留。最终 8000 APK 已在模拟器连接 PyCharm 原服务并验证首页。

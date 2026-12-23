@@ -41,6 +41,8 @@ Lint 保留 11 项提示，涉及上游 lint 版本、Gradle 更新、WebKit fea
 
 ## 最终本地运行
 
-最终 APK 使用 `http://10.0.2.2:8000/`，约 2.65 MiB。本地 start_local 命令已允许模拟器 Host，并保留原配置；仓库同时提供 **DECO App 后端** 运行配置。启动步骤见 `../android/README.md`。
+最终 APK 使用 `http://10.0.2.2:8000/`，约 2.65 MiB。本地 start_local 命令已允许模拟器 Host，并保留原配置；仓库同时提供 **DECO App 后端** 运行配置。最终 APK 已安装并连接 PyCharm 的原 8000 服务，首页成功加载。启动步骤见 `../android/README.md`。
 
 APK、SQLite、媒体、临时脚本和截图不进入 Git。用户 PyCharm `.idea` 的 6 个暂存文件保留。main 不合并。
+
+交付 APK：2782512 字节；SHA256 `f8539610c61ca627e916e8353ab5569e624866c042e2a0b2e24ff114383a1650`。主副本与 PyCharm 副本一致。
